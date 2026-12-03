@@ -1,6 +1,6 @@
 ---
 name: code-review
-description: "Review the changes since a fixed point (commit, branch, tag, or merge-base) with a panel of specialist reviewers run as parallel sub-agents: Spec, Standards and Correctness always, plus Secrets (gitleaks), Security (security), Architecture (architecture), Fallow (fallow static analysis), Tooling (the repo's own type-check and lint) and Visual (the rendered UI) when the diff earns them, and up to 5 Ad Hoc reviewers for niche questions only when needed. Reports one recommendation: what to fix before merge and what to raise as comments. Use when the user wants to review a branch, a PR, work-in-progress changes, or asks to \"review since X\"."
+description: "Review the changes since a fixed point (commit, branch, tag, or merge-base) with a panel of specialist reviewers run as parallel sub-agents: Spec, Standards and Correctness always, plus Secrets (gitleaks), Security (security), Architecture (architecture), Fallow (fallow static analysis), Tooling (type-check, build and lint for JS, TS, Python, shell and .NET) and Visual (the rendered UI) when the diff earns them, and up to 5 Ad Hoc reviewers for niche questions only when needed. Reports one recommendation: what to fix before merge and what to raise as comments. Use when the user wants to review a branch, a PR, work-in-progress changes, or asks to \"review since X\"."
 argument-hint: "<fixed point> [security|architecture|visual|skip secrets|skip security|skip architecture|skip tooling|skip visual|skip ad-hoc]"
 ---
 
@@ -27,7 +27,7 @@ Each specialist lives in `reviewers/<name>.md` with the same five parts: **Runs*
 | **Security** | [reviewers/security.md](reviewers/security.md) | When the diff hits a security trigger |
 | **Architecture** | [reviewers/architecture.md](reviewers/architecture.md) | When the diff hits an architecture trigger |
 | **Fallow** | [reviewers/fallow.md](reviewers/fallow.md) | When the repo has a `package.json` and the diff touches JS/TS/CSS |
-| **Tooling** | [reviewers/tooling.md](reviewers/tooling.md) | When the repo has a type-check or lint to run, its dependencies are installed, and the diff touches code they cover |
+| **Tooling** | [reviewers/tooling.md](reviewers/tooling.md) | When the diff touches JS, TS, Python, shell or .NET code and a check for it can run without downloading anything |
 | **Visual** | [reviewers/visual.md](reviewers/visual.md) | When the diff changes anything on screen |
 | **Ad Hoc** | [reviewers/ad-hoc.md](reviewers/ad-hoc.md) | Up to 5, only when the diff raises a specific question no reviewer above covers |
 

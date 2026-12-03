@@ -2,7 +2,7 @@
 
 Reviews a diff with a panel of specialist sub-agents, then gives you one recommendation: what to fix before merge, and what to raise as comments.
 
-Spec, Standards and Correctness always run. A secrets scan runs whenever `gitleaks` is installed. Security, architecture, static analysis, type-check and lint, and visual reviewers join when the diff earns them. The main agent can also write up to 5 ad hoc reviewers for questions specific to your change. A separate agent then tries to disprove every Critical and Major finding before you see it.
+Spec, Standards and Correctness always run. A secrets scan runs whenever `gitleaks` is installed. Security, architecture, static analysis, tooling (type-check, build and lint for JS, TS, Python, shell and .NET) and visual reviewers join when the diff earns them. The main agent can also write up to 5 ad hoc reviewers for questions specific to your change. A separate agent then tries to disprove every Critical and Major finding before you see it.
 
 ## Install
 
@@ -21,6 +21,7 @@ For other agents, use `npx skills add joshbermanssw/code-review`.
 
 - `git`, Python 3 and Node
 - `gh`, for reading and commenting on GitHub PRs
+- Optional, for Python and shell diffs: `ruff` and `shellcheck` on your PATH (`brew install ruff shellcheck`). Skipped when missing.
 - Optional: [gitleaks](https://github.com/gitleaks/gitleaks) on your PATH (`brew install gitleaks`), for the secrets scan. The skill never downloads it, and skips the scan when it's missing.
 
 Some reviewers download and run third-party tools through `npx`, each at a fixed version (see Tools and versions): the static analysis reviewer runs [fallow](https://github.com/fallow-rs/fallow), and the visual reviewer runs [Playwright](https://playwright.dev) and starts your app on a spare port. To turn them off for a run, pass `skip visual`, or remove `reviewers/fallow.md` and its roster row.
@@ -33,13 +34,16 @@ Every outside tool a reviewer runs, and what fixes its version. Nothing runs at 
 |---|---|---|---|
 | Fallow | [fallow](https://github.com/fallow-rs/fallow) | New circular dependencies, boundary violations, complexity, duplication, unused code and dependencies, styling drift | `fallow@3.49.0`, downloaded by `npx` |
 | Secrets | [gitleaks](https://github.com/gitleaks/gitleaks) | Keys, tokens and passwords in the commits under review | Your installed copy, 8.19.0 or later. Tested with 8.30.1. Never downloaded |
-| Tooling | The repo's own type-checker and linter | Type errors and lint errors in changed files | Whatever the repo's lockfile pins. Never downloaded |
+| Tooling | JS and TS: the repo's own type-checker and linter | Type errors and lint errors in changed files | Whatever the repo's lockfile pins. Never downloaded |
+| Tooling | Python: [ruff](https://github.com/astral-sh/ruff), plus mypy or pyright when the repo configures one | Lint and type errors in changed files | Your installed copy, or the repo's `.venv`. Never downloaded |
+| Tooling | Shell: [shellcheck](https://www.shellcheck.net) | Bugs and parse errors in changed scripts | Your installed copy. Never downloaded |
+| Tooling | .NET: `dotnet build` | Compiler and analyzer errors | Your installed SDK, with packages already restored. Never restored for you |
 | Visual | [Playwright](https://playwright.dev) | Nothing by itself: it takes the screenshots Visual reads | The repo's own if it has one, otherwise `playwright@1.65.1`, which also fixes the Chromium build |
 | Security | Cloudflare's [security-audit](https://github.com/cloudflare/security-audit-skill) | Guidance for the Security reviewer, not a scanner | Vendored at commit `c1c8a8c`, see `skills/security-audit/SOURCE.md` |
 
 To move a version, change it in the reviewer's file and in this table in the same commit. Pick a release that has been public for at least a week.
 
-Two reviewers run code from the branch under review: the visual reviewer starts the app, and the tooling reviewer runs the repo's own type-check and lint scripts with the dependencies already installed. On a branch you don't trust, pass `skip visual skip tooling`.
+Two reviewers run code from the branch under review: the visual reviewer starts the app, and the tooling reviewer runs the repo's own type-check and lint scripts, or `dotnet build`, with the dependencies already installed. Its ruff and shellcheck checks only read files. On a branch you don't trust, pass `skip visual skip tooling`.
 
 ## The report
 
