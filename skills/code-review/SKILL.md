@@ -1,7 +1,7 @@
 ---
 name: code-review
-description: "Review the changes since a fixed point (commit, branch, tag, or merge-base) with a panel of specialist reviewers run as parallel sub-agents: Spec, Standards and Correctness always, plus Security (security), Architecture (architecture), Fallow (fallow static analysis) and Visual (the rendered UI) when the diff earns them, and up to 5 Ad Hoc reviewers for niche questions only when needed. Reports one recommendation: what to fix before merge and what to raise as comments. Use when the user wants to review a branch, a PR, work-in-progress changes, or asks to \"review since X\"."
-argument-hint: "<fixed point> [security|architecture|visual|skip security|skip architecture|skip visual|skip ad-hoc]"
+description: "Review the changes since a fixed point (commit, branch, tag, or merge-base) with a panel of specialist reviewers run as parallel sub-agents: Spec, Standards and Correctness always, plus Secrets (gitleaks), Security (security), Architecture (architecture), Fallow (fallow static analysis), Tooling (the repo's own type-check and lint) and Visual (the rendered UI) when the diff earns them, and up to 5 Ad Hoc reviewers for niche questions only when needed. Reports one recommendation: what to fix before merge and what to raise as comments. Use when the user wants to review a branch, a PR, work-in-progress changes, or asks to \"review since X\"."
+argument-hint: "<fixed point> [security|architecture|visual|skip secrets|skip security|skip architecture|skip tooling|skip visual|skip ad-hoc]"
 ---
 
 ## Runtime compatibility
@@ -23,9 +23,11 @@ Each specialist lives in `reviewers/<name>.md` with the same five parts: **Runs*
 | **Spec** | [reviewers/spec.md](reviewers/spec.md) | Always, unless there's no spec and no PR body |
 | **Standards** | [reviewers/standards.md](reviewers/standards.md) | Always |
 | **Correctness** | [reviewers/correctness.md](reviewers/correctness.md) | Always |
+| **Secrets** | [reviewers/secrets.md](reviewers/secrets.md) | Always, when `gitleaks` is installed |
 | **Security** | [reviewers/security.md](reviewers/security.md) | When the diff hits a security trigger |
 | **Architecture** | [reviewers/architecture.md](reviewers/architecture.md) | When the diff hits an architecture trigger |
 | **Fallow** | [reviewers/fallow.md](reviewers/fallow.md) | When the repo has a `package.json` and the diff touches JS/TS/CSS |
+| **Tooling** | [reviewers/tooling.md](reviewers/tooling.md) | When the repo has a type-check or lint to run, its dependencies are installed, and the diff touches code they cover |
 | **Visual** | [reviewers/visual.md](reviewers/visual.md) | When the diff changes anything on screen |
 | **Ad Hoc** | [reviewers/ad-hoc.md](reviewers/ad-hoc.md) | Up to 5, only when the diff raises a specific question no reviewer above covers |
 
@@ -56,13 +58,13 @@ If a PR exists for the branch, read its body: `gh pr view --json number,title,bo
 
 ### 3. Triage the reviewers
 
-Spec, Standards and Correctness always run. For Security, Architecture, Fallow and Visual, read each one's **Runs** triggers and check them against the diff. Any one trigger is enough.
+Spec, Standards and Correctness always run. For Secrets, Security, Architecture, Fallow, Tooling and Visual, read each one's **Runs** section and check it against the diff and the repo. For Security, Architecture and Visual, any one trigger is enough; Secrets and Tooling list what must hold.
 
 Then decide whether the diff needs any **Ad Hoc** reviewers: up to 5, each written from the template in [reviewers/ad-hoc.md](reviewers/ad-hoc.md), and only when you feel one is necessary. Needing none is the normal result, and it needs no skip reason.
 
 **Skip Security and Architecture** when the diff is only docs, copy, comments, formatting, a lockfile bump, test-only changes, or a config value with no security or structural surface. A new runtime dependency still triggers Security, even when it arrives through a lockfile. **Skip Visual** only when nothing changes on screen.
 
-**The user's word beats the triggers, in both directions.** `security`, `architecture` or `visual` in the arguments (or "run Security on this") forces a reviewer on; `skip security`, `skip architecture`, `skip visual` or `skip ad-hoc` turns one off. Mid-review is fine: if something trips a trigger you had ruled out, spawn that reviewer then and say you did.
+**The user's word beats the triggers, in both directions.** `security`, `architecture` or `visual` in the arguments (or "run Security on this") forces a reviewer on; `skip secrets`, `skip security`, `skip architecture`, `skip tooling`, `skip visual` or `skip ad-hoc` turns one off. Mid-review is fine: if something trips a trigger you had ruled out, spawn that reviewer then and say you did.
 
 Record each skipped reviewer with a one-line reason. A silently skipped reviewer reads as a clean one, and that is the failure triage must not cause.
 
@@ -91,7 +93,7 @@ Reviewer findings are hypotheses, not facts. Before reporting:
 
 ### 7. Report
 
-If Security found a leaked credential, lead the report with it (see [reviewers/security.md](reviewers/security.md)).
+If Secrets or Security found a leaked credential, lead the report with it (see [reviewers/security.md](reviewers/security.md)). Never repeat the credential's value.
 
 Then the report, and nothing else: no per-reviewer sections, status lines, tallies or `## Checks`. It is the whole output, so every surviving finding that belongs in it must appear in full.
 
@@ -193,12 +195,12 @@ Records go in `$CODE_REVIEW_LEDGER`, or `~/.code-review-ledger` if that isn't se
 
 ## Re-running after fixes
 
-Guidance for callers such as `/pr`. Each run is fresh and can't tell it's a re-run, so the caller applies these rules through `skip security` / `skip architecture` / `skip visual` / `skip ad-hoc` args:
+Guidance for callers such as `/pr`. Each run is fresh and can't tell it's a re-run, so the caller applies these rules through `skip secrets` / `skip security` / `skip architecture` / `skip tooling` / `skip visual` / `skip ad-hoc` args:
 
 - **Spec, Standards and Correctness** always re-run.
 - **Security** re-runs when the fix touched the security surface (the check that was added, the query predicate, the header, the policy). A two-line correction is exactly where a new hole gets introduced.
 - **Architecture** re-runs only when the fix reshaped the change. A shape that was sound before a small correction is still sound.
-- **Fallow** always re-runs when it ran before. It's cheap and deterministic.
+- **Secrets**, **Fallow** and **Tooling** always re-run when they ran before. They're cheap and deterministic.
 - **Visual** re-runs after any fix that changes what renders, pointed at the surfaces its findings named and whatever shares their space.
 - **Ad Hoc** re-runs only for a reviewer that had a finding, to check that fix. Triage may still write new ones if the fix raises a new question.
 
