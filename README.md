@@ -35,13 +35,15 @@ Every outside tool a reviewer runs, and what fixes its version. Nothing runs at 
 | Fallow | [fallow](https://github.com/fallow-rs/fallow) | New circular dependencies, boundary violations, complexity, duplication, unused code and dependencies, styling drift | `fallow@3.49.0`, downloaded by `npx` |
 | Secrets | [gitleaks](https://github.com/gitleaks/gitleaks) | Keys, tokens and passwords in the commits under review | Your installed copy, 8.19.0 or later. Tested with 8.30.1. Never downloaded |
 | Tooling | JS and TS: the repo's own type-checker and linter | Type errors and lint errors in changed files | Whatever the repo's lockfile pins. Never downloaded |
-| Tooling | Python: [ruff](https://github.com/astral-sh/ruff), plus mypy or pyright when the repo configures one | Lint and type errors in changed files | Your installed copy, or the repo's `.venv`. Never downloaded |
-| Tooling | Shell: [shellcheck](https://www.shellcheck.net) | Bugs and parse errors in changed scripts | Your installed copy. Never downloaded |
-| Tooling | .NET: `dotnet build` | Compiler and analyzer errors | Your installed SDK, with packages already restored. Never restored for you |
+| Tooling | Python: [ruff](https://github.com/astral-sh/ruff), plus mypy or pyright when the repo configures one | Lint and type errors in changed files | The repo's `.venv` copy if there is one, otherwise your installed ruff, 0.5.0 or later. Never downloaded |
+| Tooling | Shell: [shellcheck](https://www.shellcheck.net) | Bugs and parse errors in changed scripts | Your installed copy, 0.6.0 or later. Never downloaded |
+| Tooling | .NET: `dotnet build` | Compiler and analyzer errors | Your installed SDK, at the version the repo's `global.json` asks for. Packages must already be restored |
 | Visual | [Playwright](https://playwright.dev) | Nothing by itself: it takes the screenshots Visual reads | The repo's own if it has one, otherwise `playwright@1.65.1`, which also fixes the Chromium build |
 | Security | Cloudflare's [security-audit](https://github.com/cloudflare/security-audit-skill) | Guidance for the Security reviewer, not a scanner | Vendored at commit `c1c8a8c`, see `skills/security-audit/SOURCE.md` |
 
 To move a version, change it in the reviewer's file and in this table in the same commit. Pick a release that has been public for at least a week.
+
+Only downloaded tools can be pinned to one exact version. A tool the skill doesn't download is fixed by the repo's lockfile where the repo has its own copy, and otherwise has a minimum version. Either way, the report's Coverage line names the version that ran.
 
 Two reviewers run code from the branch under review: the visual reviewer starts the app, and the tooling reviewer runs the repo's own type-check and lint scripts, or `dotnet build`, with the dependencies already installed. Its ruff and shellcheck checks only read files. On a branch you don't trust, pass `skip visual skip tooling`.
 

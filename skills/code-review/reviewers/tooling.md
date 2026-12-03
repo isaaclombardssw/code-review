@@ -19,11 +19,19 @@ A diff that spans languages gets every check that qualifies. Always re-runs afte
 | Language | Files | Check | Needs | Runs branch code |
 |---|---|---|---|---|
 | JS and TS | `.js` `.jsx` `.ts` `.tsx` `.vue` `.svelte` `.astro` | Type-check: the `package.json` script named `typecheck`, `type-check`, `check-types` or `tsc`, otherwise `npx --no-install tsc --noEmit` when there's a `tsconfig.json`. Lint: the `lint` script, with no `--fix`; if the script fixes by default, don't run it. | `node_modules` exists | Yes: scripts and lint configs are code |
-| Python | `.py` | Lint: `ruff check --no-fix --output-format concise <changed files>`. Type-check, only when the repo configures one (`mypy.ini`, `pyrightconfig.json`, or a `[tool.mypy]` or `[tool.pyright]` table in `pyproject.toml`): `mypy <changed files>` or `pyright <changed files>`. | `ruff` on the PATH or in the repo's `.venv/bin`. The same for `mypy` or `pyright`. | Ruff: no. Mypy with plugins: yes |
-| Shell | `.sh` `.bash`, and files whose first line names `sh` or `bash` | `shellcheck -f gcc -S warning <changed files>`. Leave `zsh` scripts out: shellcheck doesn't read them. | `shellcheck` on the PATH | No |
-| .NET | `.cs` `.csproj` `.sln` `.razor` | `dotnet build --no-restore --nologo -v q <solution or project>`, on the solution or project that owns the changed files. | `dotnet` on the PATH, and packages already restored (`obj/project.assets.json` exists) | Yes: build targets, analyzers and source generators |
+| Python | `.py` | Lint: `ruff check --no-fix --output-format concise <changed files>`. Type-check, only when the repo configures one (`mypy.ini`, `pyrightconfig.json`, or a `[tool.mypy]` or `[tool.pyright]` table in `pyproject.toml`): `mypy <changed files>` or `pyright <changed files>`. | `ruff` 0.5.0 or later, from the repo's `.venv/bin` if it's there, otherwise the PATH. The same order for `mypy` or `pyright`. | Ruff: no. Mypy with plugins: yes |
+| Shell | `.sh` `.bash`, and files whose first line names `sh` or `bash` | `shellcheck -f gcc -S warning <changed files>`. Leave `zsh` scripts out: shellcheck doesn't read them. | `shellcheck` 0.6.0 or later on the PATH | No |
+| .NET | `.cs` `.csproj` `.sln` `.razor` | `dotnet build --no-restore --nologo -v q <solution or project>`, on the solution or project that owns the changed files. | `dotnet` on the PATH, at the SDK the repo's `global.json` asks for if it has one, and packages already restored (`obj/project.assets.json` exists) | Yes: build targets, analyzers and source generators |
 
 To add a language, add a row. A check belongs here only if it reads code without changing it and needs no download.
+
+## Versions
+
+Nothing here is downloaded, so nothing can be pinned the way Fallow is. What fixes each version instead:
+
+- **The repo's own copy wins** whenever there is one: `node_modules`, `.venv/bin`, `global.json`. Those are pinned by the repo's lockfile, so every reviewer of that repo runs the same version.
+- **A copy from the PATH** is whatever this machine has. The table gives the oldest version whose options these commands use. Below it, skip that check with "too old" and the version found. Never upgrade it.
+- **Every run names its versions.** Check each tool's version before running it (`ruff --version`, `shellcheck --version`, `dotnet --version`, `npx --no-install tsc --version`) and hand the results on, so the report's Coverage line says what ran.
 
 ## Model
 
@@ -34,6 +42,7 @@ To add a language, add a row. A check belongs here only if it reads code without
 - The fixed point and the commit list.
 - The list of changed files (`git diff --name-only <fixed-point>...HEAD`).
 - The exact commands that qualified, from the table, with the file lists filled in and the package manager the lockfile names.
+- Each tool's version, and whether it came from the repo or the PATH.
 - Each language you skipped, with its reason, so it can repeat them in its answer.
 
 ## Brief
@@ -51,8 +60,8 @@ Leave out lint warnings, compiler warnings the repo allows, and notes on style.
 
 Errors in files the diff didn't touch can't be pinned on this change from one run. Don't make them findings. Give their count in one line, and name up to three that sit in files importing or referencing something the diff changed: a changed type can break a file nobody edited. That line is a **question**.
 
-Report only what the tools reported. Group the same error code in the same file into one. End with one line listing each language that was skipped and why. Under 300 words."
+Report only what the tools reported. Group the same error code in the same file into one. End with one line naming each tool you ran with its version, and one listing each language that was skipped and why. Under 300 words."
 
 ## Output
 
-Findings in the rubric's finding format, or one clean line naming the commands run, or the failure. Skipped languages are always named.
+Findings in the rubric's finding format, or one clean line naming the commands run, or the failure. Tool versions and skipped languages are always named.
