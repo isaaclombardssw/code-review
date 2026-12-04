@@ -39,7 +39,9 @@ The orchestrator itself also runs the **cheap checks** in step 4. They need no a
 
 Whatever the user said is the fixed point (a commit SHA, branch name, tag, `main`, `HEAD~5`, etc.). If they didn't specify one, ask for it.
 
-**A PR number or URL is not a fixed point, but it names one.** Read it with `gh pr view <pr> --json number,baseRefName,headRefName,headRefOid,url`, fetch the base, and use `origin/<baseRefName>` as the fixed point. The review reads the checked-out code, so `HEAD` must be the PR's head (`git rev-parse HEAD` equals `headRefOid`). If it isn't, say which branch is checked out and whether it has uncommitted changes, and ask before running `gh pr checkout <pr>`. Never switch branches over uncommitted work, and never review a PR from the diff alone while calling it a full review. The skill reads GitHub PRs only.
+**A PR number or URL is not a fixed point, but it names one.** Read it with `gh pr view <pr> --json number,baseRefName,headRefName,headRefOid,url`, fetch the base, and use `origin/<baseRefName>` as the fixed point. The review reads the checked-out code, so `HEAD` must be the PR's head (`git rev-parse HEAD` equals `headRefOid`). If it isn't, say which branch is checked out and whether it has uncommitted changes, and ask before running `gh pr checkout <pr>`. Never switch branches over uncommitted work, and never review a PR from the diff alone while calling it a full review.
+
+**Azure DevOps.** When the PR URL or the repo's `origin` remote is on `dev.azure.com` or `visualstudio.com`, read [azure-devops.md](azure-devops.md) first. The review is the same; that file replaces each `gh` step and says which GitHub-only steps to pass on, posting above all.
 
 Capture the diff command once: `git diff <fixed-point>...HEAD` (three-dot, so the comparison is against the merge-base). Also note the list of commits via `git log <fixed-point>..HEAD --oneline`.
 
@@ -49,7 +51,7 @@ Read the diff yourself. Triage in step 3 depends on it.
 
 ### 2. Gather the spec and PR body
 
-Look for the originating spec, in this order:
+Look for the originating spec, in this order (on Azure DevOps, linked work items stand in for issues and the PR's `description` for its body: see [azure-devops.md](azure-devops.md)):
 
 1. Issue references in the commit messages or PR body (`#123`, `Closes #45`, etc.), fetched with `gh issue view <n> --json title,body,comments` (or the repo's tracker, if it documents another).
 2. A path the user passed as an argument.
@@ -123,7 +125,7 @@ Then the report, and nothing else: no per-reviewer sections, status lines, talli
 
 ### Posting to the PR
 
-Only post when the user asks. **Strictly inline comments and suggestions, never a body comment:** post the findings the user picked as one review (`gh api repos/{owner}/{repo}/pulls/<n>/reviews` with a `comments` array) and leave its `body` empty. Don't use `gh pr comment`, and don't paste the report into the PR.
+Only post when the user asks, and only on GitHub: on Azure DevOps never post, and print the comments for the user to paste (see [azure-devops.md](azure-devops.md)). **Strictly inline comments and suggestions, never a body comment:** post the findings the user picked as one review (`gh api repos/{owner}/{repo}/pulls/<n>/reviews` with a `comments` array) and leave its `body` empty. Don't use `gh pr comment`, and don't paste the report into the PR.
 
 - Anchor each finding on its `file:line`, one comment per finding, written in the "Writing a posted comment" shape.
 - When the fix is a concrete line change, write it as a GitHub ```` ```suggestion ```` block so the author can apply it.

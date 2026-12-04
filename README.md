@@ -21,6 +21,7 @@ For other agents, use `npx skills add joshbermanssw/code-review`.
 
 - `git`, Python 3 and Node
 - `gh`, for reading and commenting on GitHub PRs
+- Optional: the Azure CLI (`az`), signed in, for Azure DevOps PRs. The review runs the same there, reads the PR and its linked work items, and never posts: it prints the comments for you to paste.
 - Optional, for Python and shell diffs: `ruff` and `shellcheck` on your PATH (`brew install ruff shellcheck`). Skipped when missing.
 - Optional: [gitleaks](https://github.com/gitleaks/gitleaks) on your PATH (`brew install gitleaks`), for the secrets scan. The skill never downloads it, and skips the scan when it's missing.
 
