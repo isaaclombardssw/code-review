@@ -1,7 +1,7 @@
 ---
 name: code-review
 description: "Review the changes since a fixed point (commit, branch, tag, or merge-base) with a panel of specialist reviewers run as parallel sub-agents: Spec, Standards and Correctness always, plus Secrets (gitleaks), Security (security), Architecture (architecture), Fallow (fallow static analysis), Tooling (type-check, build and lint for JS, TS, Python, shell and .NET) and Visual (the rendered UI) when the diff earns them, and up to 5 Ad Hoc reviewers for niche questions only when needed. Reports one recommendation: what to fix before merge and what to raise as comments. Use when the user wants to review a branch, a PR, work-in-progress changes, or asks to \"review since X\"."
-argument-hint: "<fixed point> [security|architecture|visual|skip secrets|skip security|skip architecture|skip tooling|skip visual|skip ad-hoc]"
+argument-hint: "<fixed point | PR number or URL> [security|architecture|visual|skip secrets|skip security|skip architecture|skip tooling|skip visual|skip ad-hoc]"
 ---
 
 ## Runtime compatibility
@@ -38,6 +38,8 @@ The orchestrator itself also runs the **cheap checks** in step 4. They need no a
 ### 1. Pin the fixed point
 
 Whatever the user said is the fixed point (a commit SHA, branch name, tag, `main`, `HEAD~5`, etc.). If they didn't specify one, ask for it.
+
+**A PR number or URL is not a fixed point, but it names one.** Read it with `gh pr view <pr> --json number,baseRefName,headRefName,headRefOid,url`, fetch the base, and use `origin/<baseRefName>` as the fixed point. The review reads the checked-out code, so `HEAD` must be the PR's head (`git rev-parse HEAD` equals `headRefOid`). If it isn't, say which branch is checked out and whether it has uncommitted changes, and ask before running `gh pr checkout <pr>`. Never switch branches over uncommitted work, and never review a PR from the diff alone while calling it a full review. The skill reads GitHub PRs only.
 
 Capture the diff command once: `git diff <fixed-point>...HEAD` (three-dot, so the comparison is against the merge-base). Also note the list of commits via `git log <fixed-point>..HEAD --oneline`.
 

@@ -47,6 +47,10 @@ Only downloaded tools can be pinned to one exact version. A tool the skill doesn
 
 Two reviewers run code from the branch under review: the visual reviewer starts the app, and the tooling reviewer runs the repo's own type-check and lint scripts, or `dotnet build`, with the dependencies already installed. Its ruff and shellcheck checks only read files. On a branch you don't trust, pass `skip visual skip tooling`.
 
+## Your own standards
+
+Keep what reviewers have taught you in a folder outside any repo: `~/.claude/standards`, or wherever `CODE_REVIEW_STANDARDS` points. Give it a `README.md` that says which file covers which kind of file (`typescript.md`, `css.md`, `pull-requests.md` and so on). The Standards reviewer reads the files that fit the diff, and Spec reads the one about pull requests. A standard the repo documents itself always wins. The skill never writes to this folder.
+
 ## The report
 
 ```

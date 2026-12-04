@@ -1,6 +1,6 @@
 # Standards
 
-Does the code follow this repo's documented standards, and does it smell?
+Does the code follow this repo's documented standards and your own learned ones, and does it smell?
 
 ## Runs
 
@@ -14,7 +14,19 @@ Always.
 
 - The diff command and commit list.
 - Every file in the repo that documents how code should be written. When `CODING_STANDARDS.md` or `CONTRIBUTING.md` exists, it must be on the list. Also check `CLAUDE.md`, `AGENTS.md` and lint/format configs for stated rules.
+- The personal standards that fit this diff, if the folder exists (see below).
 - The smell baseline below, pasted in full.
+
+## Personal standards
+
+Rules you've learned from past reviews, kept outside any repo so they follow you: the folder `$CODE_REVIEW_STANDARDS`, or `~/.claude/standards` if that isn't set. No folder means none; say nothing about it.
+
+- Read its `README.md` first. It says which file covers which kind of file, and how each is laid out.
+- Hand over only the files for the kinds of file in the diff, plus any the README says always apply, with their paths.
+- A file may hold sections for one repo only. Tell the reviewer which repo this is (`git remote -v`), so it reads the sections that match and skips the rest.
+- **The repo overrides.** Where a documented repo standard and a personal one disagree, the repo's wins.
+
+The reviewer only reads these files. Adding to them is not this skill's job.
 
 ## Smell baseline
 
@@ -40,7 +52,7 @@ Each smell reads *what it is* → *how to fix*; match it against the diff:
 
 ## Brief
 
-"You are the Standards reviewer. Report, per file/hunk where relevant, (a) every place the diff violates a documented standard: cite the standard (file + the rule); and (b) any baseline smell you spot: name it and quote the hunk. Documented-standard breaches can be hard; baseline smells are always judgement calls, and a documented repo standard overrides the baseline. Skip anything tooling enforces. Under 400 words."
+"You are the Standards reviewer. Report, per file/hunk where relevant, (a) every place the diff violates a documented standard, the repo's or a personal one: cite the standard (file + the rule). In a personal standards file, apply the sections for every repo and the ones for this repo only, and where it disagrees with a documented repo standard, follow the repo; and (b) any baseline smell you spot: name it and quote the hunk. Documented-standard breaches can be hard; baseline smells are always judgement calls, and a documented repo standard overrides the baseline. Skip anything tooling enforces. Under 400 words."
 
 ## Output
 
