@@ -9,7 +9,7 @@ The review itself is the same on Azure DevOps: it reads the checked-out code and
 | Pin the fixed point from a PR | `gh pr view` | The PR's JSON from the REST API, below |
 | Read the PR body | `gh pr view --json body` | `.description` in the same JSON |
 | Find the spec | `gh issue view` | The PR's linked work items, below. `#123` or `AB#123` in a commit means a work item |
-| Check out the PR | `gh pr checkout` | `git fetch` then `git checkout`, below |
+| Check out the PR | `gh pr checkout`, or a worktree | `git fetch` then `git checkout` or `git worktree add`, below |
 | Post the review | `gh api .../reviews` | **Passed on.** Never post. Print each comment for the user to paste |
 
 Passed on entirely, because they exist only on GitHub: posting inline comments and suggestions, and the changeset skip label. Say in the Coverage line that the review ran on Azure DevOps and which of these were skipped.
@@ -39,11 +39,12 @@ curl -s -H "Authorization: Bearer $TOKEN" "$BASE/pullRequests/<N>?api-version=7.
 - The PR's head: `lastMergeSourceCommit.commitId`. `HEAD` must equal it, by the same rule as on GitHub.
 - Body: `.description`. Title: `.title`. If `.isDraft` is true, say so in the report.
 
-To fetch and check out, after asking, and never over uncommitted work:
+To fetch and check out, in place or in a worktree by the rule in SKILL.md's step 1, and never over uncommitted work:
 
 ```bash
 git -c http.extraHeader="Authorization: Bearer $TOKEN" fetch origin <source branch> <target branch>
-git checkout <source branch>
+git checkout <source branch>                                  # in place
+git worktree add --detach <path> origin/<source branch>       # in a worktree
 ```
 
 ## Find the spec
